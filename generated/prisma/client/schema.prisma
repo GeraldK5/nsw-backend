@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  role      Role     @default(viewer)
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Blog {
+  id            Int        @id @default(autoincrement())
+  slug          String     @unique
+  title         String
+  content       String     @db.LongText
+  author        String?
+  authorRole    String?    @map("author_role")
+  authorAvatar  String?    @map("author_avatar")
+  date          DateTime   @default(now())
+  category      String
+  image         String
+  coverImage    String?    @map("cover_image")
+  galleryImages Json?      @map("gallery_images")
+  tags          Json?
+  readTime      Int?       @map("read_time")
+  isFeatured    Boolean    @default(false) @map("is_featured")
+  status        BlogStatus @default(draft)
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  comments      Comment[]
+
+  @@map("blogs")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  blogId    Int      @map("blog_id")
+  blog      Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("comments")
+}
+
+enum Role {
+  admin
+  editor
+  viewer
+}
+
+enum BlogStatus {
+  draft
+  published
+  archived
+}
