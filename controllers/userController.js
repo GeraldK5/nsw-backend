@@ -79,6 +79,53 @@ exports.login = async (req, res) => {
     }
 };
 
+// ── Get All Users (admin) ──────────────────────────────────────────────────────
+exports.getUsers = async (req, res) => {
+    try {
+        const users = await prisma.user.findMany({
+            select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+        });
+
+        res.json({ status: true, data: users });
+    } catch (err) {
+        res.status(500).json({ status: false, error: err.message });
+    }
+};
+
+// ── Create User (admin) ────────────────────────────────────────────────────────
+exports.createUser = async (req, res) => {
+    const { name, email, phone, password, role } = req.body;
+
+    if (!name || !email || !password) {
+        return res.status(400).json({ status: false, error: 'name, email and password are required' });
+    }
+
+    try {
+        const existing = await prisma.user.findUnique({ where: { email } });
+        if (existing) {
+            return res.status(409).json({ status: false, error: 'Email is already registered' });
+        }
+
+        const hashed = await bcrypt.hash(password, 10);
+
+        const user = await prisma.user.create({
+            data: {
+                name,
+                email,
+                phone: phone || null,
+                password: hashed,
+                role: role || 'viewer',
+            },
+            select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true },
+        });
+
+        res.status(201).json({ status: true, message: 'User created successfully', data: user });
+    } catch (err) {
+        res.status(500).json({ status: false, error: err.message });
+    }
+};
+
 // ── Me (token → user) ──────────────────────────────────────────────────────────
 exports.me = async (req, res) => {
     const authHeader = req.headers['authorization'];
@@ -102,6 +149,25 @@ exports.me = async (req, res) => {
 
         res.json({ status: true, data: user });
     } catch (err) {
+        res.status(500).json({ status: false, error: err.message });
+    }
+};
+
+// ── Delete User (admin) ────────────────────────────────────────────────────────
+exports.deleteUser = async (req, res) => {
+    const id = parseInt(req.params.id, 10);
+
+    if (isNaN(id)) {
+        return res.status(400).json({ status: false, error: 'Invalid user id' });
+    }
+
+    try {
+        await prisma.user.delete({ where: { id } });
+        res.json({ status: true, message: 'User deleted successfully' });
+    } catch (err) {
+        if (err.code === 'P2025') {
+            return res.status(404).json({ status: false, error: 'User not found' });
+        }
         res.status(500).json({ status: false, error: err.message });
     }
 };
