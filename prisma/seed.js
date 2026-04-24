@@ -8,8 +8,8 @@ async function main() {
     // ── Users ─────────────────────────────────────────────────────
     const usersData = [
         { name: 'Gerald Odokonyero', email: 'odokonyerogerald@gmail.com', phone: '+256700000001', role: 'admin', password: '0701193220Gerald' },
-        { name: 'Bob Editor', email: 'bob@example.com', phone: '+256700000002', role: 'editor', password: 'password123' },
-        { name: 'Carol Viewer', email: 'carol@example.com', phone: '+256700000003', role: 'viewer', password: 'password123' },
+        { name: 'Edith Shanitah', email: 'shanitadith@gmail.com', phone: '+256700000002', role: 'editor', password: '123123123' },
+        { name: 'Kats David', email: 'katsdavid72@gmail.com', phone: '+256700000003', role: 'viewer', password: '123123123' },
     ];
 
     for (const u of usersData) {
